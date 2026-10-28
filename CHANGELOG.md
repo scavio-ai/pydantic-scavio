@@ -4,6 +4,20 @@ The version is declared in `pyproject.toml` and mirrored in
 `pydantic_scavio/__init__.py`. A push to `main` publishes to PyPI when the
 `pyproject.toml` version is one PyPI does not already have.
 
+## [0.1.6]
+
+### Added
+
+- HEB, Kroger and Decathlon tools reach PyPI (they landed on `main` after 0.1.5).
+- `scavio_heb_search_tool` and `scavio_heb_product_tool` take `store_id`, an HEB
+  store number from `scavio_heb_stores`: prices, stock, aisle location and search
+  assortment for that store, echoed in `data.store`. With `store_id`, the product
+  tool accepts `product_id` without `slug`.
+
+### Changed
+
+- HEB search `page_size` default is 60.
+
 ## [0.1.4]
 
 ### Changed

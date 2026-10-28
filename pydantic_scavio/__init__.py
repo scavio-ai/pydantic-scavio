@@ -36,7 +36,7 @@ __all__ = (
     'scavio_decathlon_product_tool',
 )
 
-__version__ = '0.1.5'
+__version__ = '0.1.6'
 
 _UNSET: Any = object()
 """Sentinel to distinguish "not provided" from None in factory kwargs."""
@@ -205,13 +205,18 @@ class _HebSearchTool:
         query: str,
         page: int | None = None,
         page_size: int | None = None,
+        store_id: str | None = None,
     ) -> dict[str, Any]:
         """Search HEB grocery products.
 
         Args:
             query: The search query for HEB products.
             page: Page number for pagination.
-            page_size: Number of results per page (max 60, default 30).
+            page_size: Results per page, 1-60. Defaults to 60.
+            store_id: HEB store number from scavio_heb_stores (store_number), e.g. '441'.
+                Prices, stock, aisle location and assortment come from that store; the
+                store used is echoed in data.store {store_id, name}. US only. Omit for
+                HEB's default store.
 
         Returns:
             Search results from HEB.
@@ -221,6 +226,8 @@ class _HebSearchTool:
             kwargs['page'] = page
         if page_size is not None:
             kwargs['page_size'] = page_size
+        if store_id is not None:
+            kwargs['store_id'] = store_id
         return await self.client.heb.search(query, **kwargs)
 
 
@@ -258,7 +265,7 @@ def scavio_heb_search_tool(
         api_key: The Scavio API key. Required if ``client`` is not provided.
         client: An existing AsyncScavioClient.
         page: Page number for pagination.
-        page_size: Number of results per page (max 60, default 30).
+        page_size: Results per page, 1-60. Defaults to 60.
     """
     if client is None:
         if api_key is None:
@@ -285,7 +292,10 @@ def scavio_heb_search_tool(
     return Tool[Any](
         func,  # pyright: ignore[reportArgumentType]
         name='scavio_heb_search',
-        description='Search HEB grocery products by keyword.',
+        description=(
+            'Search HEB grocery products by keyword. Pass store_id (store_number from '
+            'scavio_heb_stores) for one store\'s prices, stock and assortment.'
+        ),
     )
 
 
@@ -301,15 +311,22 @@ class _HebProductTool:
         product_url: str | None = None,
         product_id: str | None = None,
         slug: str | None = None,
+        store_id: str | None = None,
     ) -> dict[str, Any]:
         """Get detailed information about an HEB product.
 
-        Provide at least one identifier: ``product_url``, ``product_id``, or ``slug``.
+        Pass ``product_url``, or ``product_id`` with ``slug``. With ``store_id``,
+        ``product_id`` alone works.
 
         Args:
             product_url: Full HEB product page URL.
-            product_id: HEB product ID.
-            slug: HEB product slug.
+            product_id: HEB product ID. Needs slug, unless store_id is set (then
+                product_id alone works).
+            slug: HEB product slug. Required with product_id unless store_id is set.
+            store_id: HEB store number from scavio_heb_stores (store_number), e.g. '441'.
+                Price, stock and aisle location come from that store; the store used
+                is echoed in data.store {store_id, name}. US only. Omit for HEB's
+                default store.
 
         Returns:
             Product details from HEB.
@@ -321,6 +338,8 @@ class _HebProductTool:
             kwargs['product_id'] = product_id
         if slug is not None:
             kwargs['slug'] = slug
+        if store_id is not None:
+            kwargs['store_id'] = store_id
         return await self.client.heb.product(**kwargs)
 
 
