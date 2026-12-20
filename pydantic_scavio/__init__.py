@@ -11,9 +11,14 @@ from typing import overload
 from urllib.parse import urlparse
 
 from pydantic import TypeAdapter
+from pydantic_ai.tools import Tool
 from typing_extensions import Any, NotRequired, TypedDict
 
-from pydantic_ai.tools import Tool
+from pydantic_scavio.catalog import (
+    scavio_agent_tools,
+    scavio_platform_tools,
+    scavio_tool_name,
+)
 
 try:
     from scavio import AsyncScavioClient
@@ -26,17 +31,20 @@ except ImportError as _import_error:
 __all__ = (
     'ScavioSearchResult',
     'ScavioSearchTool',
-    'scavio_search_tool',
-    'scavio_heb_search_tool',
-    'scavio_heb_product_tool',
-    'scavio_heb_stores_tool',
-    'scavio_kroger_search_tool',
-    'scavio_kroger_product_tool',
-    'scavio_decathlon_search_tool',
+    'scavio_agent_tools',
     'scavio_decathlon_product_tool',
+    'scavio_decathlon_search_tool',
+    'scavio_heb_product_tool',
+    'scavio_heb_search_tool',
+    'scavio_heb_stores_tool',
+    'scavio_kroger_product_tool',
+    'scavio_kroger_search_tool',
+    'scavio_platform_tools',
+    'scavio_search_tool',
+    'scavio_tool_name',
 )
 
-__version__ = '0.1.6'
+__version__ = '0.2.0'
 
 _UNSET: Any = object()
 """Sentinel to distinguish "not provided" from None in factory kwargs."""

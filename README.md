@@ -1,40 +1,33 @@
 # pydantic-scavio
 
-Real-time Google search for [Pydantic AI](https://ai.pydantic.dev) agents, powered by [Scavio](https://scavio.dev) — a unified search API for AI agents covering 33 platforms (Google, YouTube, Amazon, Walmart, HEB, Kroger, eBay, Target, Home Depot, Reddit, X, TikTok, TikTok Shop, Instagram, LinkedIn, Threads, Kuaishou, Zillow, Redfin, Booking.com, Tripadvisor, Airbnb, Yelp, Indeed, Glassdoor, the app stores, G2, Capterra, ad transparency, SEC EDGAR and Companies House) plus an Extract endpoint for any URL.
+Real-time web data for [Pydantic AI](https://ai.pydantic.dev) agents, powered by [Scavio](https://scavio.dev) — a real-time data API for AI agents with 2,400+ endpoints on 337 platforms (Google, YouTube, Amazon, Walmart, Costco, Target, Home Depot, Reddit, X, TikTok, Instagram, LinkedIn, Zillow, Booking.com, Etsy, GitHub and more) plus an Extract endpoint for any URL.
 
-## Scope: 1 endpoint, by design
+## Every endpoint, or a curated few
 
-This package is a **curated subset** of the Scavio API, not a wrapper around all of it. It ships exactly **1** of Scavio's 200 endpoints:
+Scavio covers 2,400+ live endpoints on 337 platforms. This package gives a Pydantic AI agent all of them two ways, plus a few hand-written tools:
 
-| Tool | Endpoint | Platform | Credits |
-|---|---|---|---|
-| `scavio_search` | `POST /api/v2/google` | Google (web search) | 1 |
-
-That is the whole surface, and it stays that way on purpose: one small, well-described tool an agent picks correctly every time beats a hundred it has to disambiguate between.
-
-**Credits:** 1 credit per search, flat. Nothing here reaches the endpoints that cost more (YouTube transcripts are 5, most Instagram calls are 2, a LinkedIn job is 30), nor the body-priced ones whose cost depends on the request rather than a flat number (Walmart, Threads, Kuaishou and `extract`).
-
-### Reaching the rest of the API
-
-Scavio covers **200 live endpoints**: 199 across 33 platforms, plus `extract`, which reads any URL. The platforms are **Google, YouTube, Amazon, Walmart, HEB, Kroger, eBay, Target, Home Depot, Reddit, X, TikTok, TikTok Shop, Instagram, LinkedIn, Threads, Kuaishou, Zillow, Redfin, Booking.com, Tripadvisor, Airbnb, Yelp, Indeed, Glassdoor, the Apple App Store, Google Play, SEC EDGAR, Companies House, G2, Capterra, Google Ads Transparency and the Meta Ad Library.** The most recent batch added 93 endpoints across 22 platforms plus `extract` — 21 of those platforms are new to Scavio and Walmart was rebuilt. **None of them are reachable through this package**, which stays at Google web search. Point a Pydantic AI agent at the hosted MCP server for all of them:
+| Function | What the agent gets |
+|---|---|
+| `scavio_agent_tools()` | Three tools that reach every endpoint: `search_tools`, `get_tool_details`, `call_tool` |
+| `scavio_platform_tools(["costco", "walmart"])` | Every endpoint of the named platforms as its own tool (`scavio_costco_gas`, ...) |
+| `scavio_search_tool()` | Google web search returning a clean result list, 1 credit |
+| `scavio_heb_*_tool()`, `scavio_kroger_*_tool()`, `scavio_decathlon_*_tool()` | Hand-written grocery and sporting-goods tools |
 
 ```python
 from pydantic_ai import Agent
-from pydantic_ai.mcp import MCPServerStreamableHTTP
+from pydantic_scavio import scavio_agent_tools, scavio_platform_tools
 
-scavio = MCPServerStreamableHTTP(
-    'https://mcp.scavio.dev/mcp',
-    headers={'x-api-key': 'sk_live_...'},
-)
+# The agent searches for the right endpoint, reads its inputs and calls it.
+agent = Agent('openai:gpt-5-mini', tools=scavio_agent_tools())
+print(agent.run_sync('What is Costco charging for regular gas near 98052?').output)
 
-agent = Agent('openai:gpt-5.5', toolsets=[scavio])
+# Or every endpoint of a few platforms as its own tool.
+retail = Agent('openai:gpt-5-mini', tools=scavio_platform_tools(['costco', 'walmart']))
 ```
 
-That server exposes 191 tools; a curated subset loads by default and the rest is one env var away. See the [MCP docs](https://scavio.dev/docs/mcp).
+Both read the tool list bundled with the `scavio` package. Searching and reading a tool's details are free; calling a tool bills that endpoint's credits, stated in its description. An input the API refuses comes back with the tool's schema and is not charged, and errors come back as `{'error': ...}`. Keep platform lists short: each tool's definition is sent to the model on every turn, which is what the three agent tools avoid.
 
-Alternatively, call the `scavio` SDK directly — it is already a dependency here — and wrap whichever endpoints you need as your own tools: `client.youtube.transcript(...)`, `client.ebay.search(...)`, `client.sec.filings(...)`, `client.meta_ads.search(...)`. Reading an arbitrary URL is a top-level method, not a namespace: `client.extract(url, format="markdown")`, never `client.extract.extract(...)`. See the [SDK reference](https://scavio.dev/docs/python-sdk-reference) and the [full endpoint list](https://scavio.dev/docs/api-reference).
-
-The newer verticals each have their own page: [eBay](https://scavio.dev/docs/ebay-search), [Target](https://scavio.dev/docs/target-search) and [Home Depot](https://scavio.dev/docs/home-depot-search), [Zillow](https://scavio.dev/docs/zillow-search) and [Redfin](https://scavio.dev/docs/redfin-search), [Booking.com](https://scavio.dev/docs/booking-search), [Tripadvisor](https://scavio.dev/docs/tripadvisor-search) and [Airbnb](https://scavio.dev/docs/airbnb-search), [Yelp](https://scavio.dev/docs/yelp-search), [Indeed](https://scavio.dev/docs/indeed-search) and [Glassdoor](https://scavio.dev/docs/glassdoor-companies), the [Apple App Store](https://scavio.dev/docs/app-store-search) and [Google Play](https://scavio.dev/docs/google-play-search), [G2](https://scavio.dev/docs/g2-search) and [Capterra](https://scavio.dev/docs/capterra-search), [Google Ads Transparency](https://scavio.dev/docs/google-ads-search) and the [Meta Ad Library](https://scavio.dev/docs/meta-ads-search), [SEC EDGAR](https://scavio.dev/docs/sec-edgar-filings) and [Companies House](https://scavio.dev/docs/companies-house-search), [Threads](https://scavio.dev/docs/threads-profile) and [Kuaishou](https://scavio.dev/docs/kuaishou-profile), plus [Extract](https://scavio.dev/docs/extract).
+The hosted MCP server at `https://mcp.scavio.dev/mcp` serves the same catalog with no install; see the [MCP docs](https://scavio.dev/docs/mcp?utm_source=pydantic-ai&utm_medium=readme).
 
 ## Install
 

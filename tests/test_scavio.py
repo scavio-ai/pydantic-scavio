@@ -14,7 +14,7 @@ import pydantic_scavio
 from pydantic_scavio import ScavioSearchTool, scavio_search_tool
 
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
-MINIMUM_SCAVIO = (0, 15, 0)
+MINIMUM_SCAVIO = (0, 134, 0)
 
 V2_RESPONSE = {
     "search_information": {"total_results": 1000},
@@ -101,13 +101,27 @@ def test_factory_with_client():
 
 
 def test_surface_is_exactly_one_tool():
-    """This package is curated: one tool, one endpoint (POST /api/v2/google).
+    """Hand-written tools for Google, HEB, Kroger and Decathlon, plus the catalog tools.
 
-    Guards the README's "1 endpoint, flat 1 credit" claim against silent growth.
+    Guards the export list against silent growth.
     """
     from pydantic_scavio import __all__ as exported
 
-    assert set(exported) == {'ScavioSearchResult', 'ScavioSearchTool', 'scavio_search_tool'}
+    assert set(exported) == {
+        'ScavioSearchResult',
+        'ScavioSearchTool',
+        'scavio_search_tool',
+        'scavio_heb_search_tool',
+        'scavio_heb_product_tool',
+        'scavio_heb_stores_tool',
+        'scavio_kroger_search_tool',
+        'scavio_kroger_product_tool',
+        'scavio_decathlon_search_tool',
+        'scavio_decathlon_product_tool',
+        'scavio_agent_tools',
+        'scavio_platform_tools',
+        'scavio_tool_name',
+    }
     tool = scavio_search_tool(client=make_mock_client())
     assert tool.name == 'scavio_search'
 
