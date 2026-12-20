@@ -1,7 +1,7 @@
 """Scavio search tool for Pydantic AI agents.
 
-[Scavio](https://scavio.dev) is a real-time search API for AI agents. This
-package exposes Scavio's Google web search (v2) as a Pydantic AI tool.
+[Scavio](https://scavio.dev) is a real-time data API for AI agents. This package
+exposes every Scavio endpoint as Pydantic AI tools, plus a few hand-written ones.
 """
 
 from dataclasses import KW_ONLY, dataclass
